@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Exam System</title>
+    <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+    <!-- ─── TOAST ─── -->
+    <div id="toast" class="toast"></div>
+
+    <!-- ─── APP ─── -->
+    <div id="app">
+
+        <!-- ─── HEADER ─── -->
+        <header class="app-header" id="appHeader">
+            <div class="brand">
+                <span>📝 ExamSystem</span>
+                <small>v2.0</small>
+            </div>
+            <div class="user-info" id="userInfo"></div>
+        </header>
+
+        <!-- ─── PAGE: LOGIN ─── -->
+        <div id="page-login">
+            <div class="auth-container">
+                <h1 style="text-align:center;">Welcome Back</h1>
+                <p class="subtitle" style="text-align:center;">Sign in to your account</p>
+                <form id="loginForm" autocomplete="off">
+                    <div class="form-group">
+                        <label>Email</label>
+                        <input type="email" id="loginEmail" placeholder="admin@example.com" required />
+                    </div>
+                    <div class="form-group">
+                        <label>Password</label>
+                        <input type="password" id="loginPassword" placeholder="••••••••" required />
+                    </div>
+                    <button type="submit" class="btn btn-primary btn-block">Sign In</button>
+                </form>
+                <div class="auth-toggle">
+                    Don't have an account? <a id="gotoRegister">Register</a>
+                </div>
+                <div style="margin-top:12px;font-size:13px;color:#a0aec0;text-align:center;">
+                    Demo: admin@example.com / admin123 &nbsp;·&nbsp; student@example.com / student123
+                </div>
+            </div>
+        </div>
+
+        <!-- ─── PAGE: REGISTER ─── -->
+        <div id="page-register" class="hidden">
+            <div class="auth-container">
+                <h1 style="text-align:center;">Create Account</h1>
+                <p class="subtitle" style="text-align:center;">Join as a student</p>
+                <form id="registerForm" autocomplete="off">
+                    <div class="form-group">
+                        <label>Full Name</label>
+                        <input type="text" id="regName" placeholder="John Doe" required />
+                    </div>
+                    <div class="form-group">
+                        <label>Email</label>
+                        <input type="email" id="regEmail" placeholder="student@example.com" required />
+                    </div>
+                    <div class="form-group">
+                        <label>Password</label>
+                        <input type="password" id="regPassword" placeholder="••••••••" required minlength="4" />
+                    </div>
+                    <button type="submit" class="btn btn-success btn-block">Register</button>
+                </form>
+                <div class="auth-toggle">
+                    Already have an account? <a id="gotoLogin">Sign In</a>
+                </div>
+            </div>
+        </div>
+
+        <!-- ─── PAGE: ADMIN DASHBOARD ─── -->
+        <div id="page-admin" class="hidden">
+            <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;margin-bottom:20px;">
+                <div>
+                    <h2>📋 Admin Dashboard</h2>
+                    <p class="subtitle" style="margin-bottom:0;">Manage exams, questions & view analytics</p>
+                </div>
+                <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                    <button class="btn btn-outline btn-sm" id="btnAdminAnalytics">📈 Analytics</button>
+                    <button class="btn btn-outline btn-sm" id="btnAdminViewResults">📊 View Results</button>
+                    <button class="btn btn-primary btn-sm" id="btnCreateExamToggle">➕ New Exam</button>
+                </div>
+            </div>
+
+            <!-- Create Exam Form -->
+            <div id="createExamForm" class="hidden form-card">
+                <h3>Create New Exam</h3>
+                <form id="examForm">
+                    <div class="form-group">
+                        <label>Exam Title</label>
+                        <input type="text" id="examTitle" placeholder="e.g. JavaScript Basics" required />
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Description</label>
+                            <input type="text" id="examDesc" placeholder="Brief description" />
+                        </div>
+                        <div class="form-group">
+                            <label>Duration (minutes)</label>
+                            <input type="number" id="examDuration" placeholder="30" min="1" max="480" value="30" required />
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Attempts Allowed</label>
+                            <input type="number" id="examAttempts" placeholder="1" min="1" max="10" value="1" required />
+                        </div>
+                        <div class="form-group">
+                            <label>Passing Score (%)</label>
+                            <input type="number" id="examPassingScore" placeholder="50" min="1" max="100" value="50" required />
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Start Date & Time</label>
+                            <input type="datetime-local" id="examStartDate" />
+                        </div>
+                        <div class="form-group">
+                            <label>End Date & Time</label>
+                            <input type="datetime-local" id="examEndDate" />
+                        </div>
+                    </div>
+                    <div style="display:flex;gap:10px;flex-wrap:wrap;">
+                        <button type="submit" class="btn btn-success">Create Exam</button>
+                        <button type="button" class="btn btn-outline" id="btnCancelExam">Cancel</button>
+                    </div>
+                </form>
+            </div>
+
+            <!-- Add Questions & Manage Access -->
+            <div id="addQuestionsPanel" class="hidden form-card" style="border-color:#2b6cb0;background:#ebf4ff;">
+                <h3>✏️ Add Questions to: <span id="addQExamTitle" style="color:#2b6cb0;"></span></h3>
+
+                <!-- Question Bank -->
+                <div style="margin-bottom:16px;border-bottom:2px solid #e2e8f0;padding-bottom:12px;">
+                    <h4 style="margin-bottom:8px;">📚 Question Bank</h4>
+                    <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+                        <select id="bankQuestionSelect" style="flex:1;min-width:200px;">
+                            <option value="">-- Select a question from bank --</option>
+                        </select>
+                        <button class="btn btn-primary btn-sm" id="btnAddFromBank">➕ Add to Exam</button>
+                    </div>
+                    <div style="margin-top:8px;display:flex;gap:12px;flex-wrap:wrap;font-size:13px;color:#718096;">
+                        <span id="bankStats">📊 0 questions in bank</span>
+                        <button class="btn btn-outline btn-sm" id="btnViewBank">👁 View Bank</button>
+                    </div>
+                </div>
+
+                <!-- Manage Access -->
+                <div style="margin-bottom:16px;border-bottom:2px solid #e2e8f0;padding-bottom:12px;">
+                    <h4 style="margin-bottom:8px;">👥 Grant Access to Students</h4>
+                    <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                        <input type="email" id="accessEmailInput" placeholder="student@example.com" style="flex:1;min-width:200px;" />
+                        <button class="btn btn-primary btn-sm" id="btnAddAccess">➕ Add</button>
+                    </div>
+                    <div style="margin-top:8px;">
+                        <input type="file" id="bulkStudentCSV" accept=".csv" style="display:none;" />
+                        <label for="bulkStudentCSV" class="btn btn-outline btn-sm" style="cursor:pointer;">📂 Bulk Import CSV</label>
+                        <span id="bulkStudentFileName" style="font-size:13px;color:#718096;margin-left:8px;">No file chosen</span>
+                        <button class="btn btn-success btn-sm" id="btnBulkAddStudents" style="margin-left:8px;">⬆ Import</button>
+                    </div>
+                    <div id="accessListContainer" style="margin-top:12px;"></div>
+                </div>
+
+                <!-- Question Form -->
+                <form id="questionForm">
+                    <input type="hidden" id="qExamId" />
+                    <div class="form-group">
+                        <label>Question Text</label>
+                        <textarea id="qText" placeholder="Enter the question..." required></textarea>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Option A</label>
+                            <input type="text" id="qOptA" placeholder="Option A" required />
+                        </div>
+                        <div class="form-group">
+                            <label>Option B</label>
+                            <input type="text" id="qOptB" placeholder="Option B" required />
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Option C</label>
+                            <input type="text" id="qOptC" placeholder="Option C" required />
+                        </div>
+                        <div class="form-group">
+                            <label>Option D</label>
+                            <input type="text" id="qOptD" placeholder="Option D" required />
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Correct Answer</label>
+                            <select id="qCorrect" required>
+                                <option value="A">A</option>
+                                <option value="B">B</option>
+                                <option value="C">C</option>
+                                <option value="D">D</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>Difficulty Level</label>
+                            <select id="qDifficulty">
+                                <option value="easy">🟢 Easy</option>
+                                <option value="medium" selected>🟡 Medium</option>
+                                <option value="hard">🔴 Hard</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label>Tags (comma separated)</label>
+                        <input type="text" id="qTags" placeholder="e.g. javascript, functions, arrays" />
+                    </div>
+                    <div style="display:flex;gap:10px;flex-wrap:wrap;">
+                        <button type="submit" class="btn btn-primary">➕ Add Question</button>
+                        <button type="button" class="btn btn-success" id="btnAddToBank">📚 Also Save to Bank</button>
+                        <button type="button" class="btn btn-outline" id="btnDoneQuestions">✅ Done Adding</button>
+                    </div>
+                </form>
+
+                <!-- CSV Upload Section -->
+                <div style="margin-top:20px;border-top:2px solid #e2e8f0;padding-top:20px;">
+                    <h4 style="margin-bottom:8px;">📤 Bulk Upload Questions from CSV</h4>
+                    <div class="csv-upload-area">
+                        <input type="file" id="csvFileInput" accept=".csv" />
+                        <label for="csvFileInput" class="file-label">📂 Choose CSV File</label>
+                        <span class="file-name" id="csvFileName">No file chosen</span>
+                        <div style="margin-top:12px;">
+                            <button type="button" class="btn btn-success btn-sm" id="btnUploadCSV">⬆ Upload & Add Questions</button>
+                        </div>
+                        <div class="csv-sample">
+                            <button type="button" class="btn btn-outline btn-sm" style="margin-top:6px;" id="btnDownloadSampleCSV">📥 Download Sample CSV</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="questionCount" style="margin-top:16px;font-weight:500;color:#2d3748;"></div>
+            </div>
+
+            <!-- Admin Results Panel -->
+            <div id="adminResultsPanel" class="hidden">
+                <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;margin:20px 0 12px;">
+                    <h3>📊 All Student Results</h3>
+                    <div style="display:flex;gap:8px;">
+                        <button class="btn btn-success btn-sm" id="btnDownloadAdminResultsCSV">⬇ Download CSV</button>
+                        <button class="btn btn-outline btn-sm" id="btnCloseAdminResults">✕ Close</button>
+                    </div>
+                </div>
+                <div id="adminResultsList"></div>
+            </div>
+
+            <!-- Analytics Panel -->
+            <div id="adminAnalyticsPanel" class="hidden">
+                <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;margin:20px 0 12px;">
+                    <h3>📈 Exam Analytics</h3>
+                    <button class="btn btn-outline btn-sm" id="btnCloseAnalytics">✕ Close</button>
+                </div>
+                <div id="analyticsContainer"></div>
+            </div>
+
+            <!-- Exam List -->
+            <div id="examList"></div>
+        </div>
+
+        <!-- ─── PAGE: STUDENT DASHBOARD ─── -->
+        <div id="page-student" class="hidden">
+            <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;margin-bottom:20px;">
+                <div>
+                    <h2>📚 Available Exams</h2>
+                    <p class="subtitle" style="margin-bottom:0;">Exams you have been granted access to</p>
+                </div>
+                <button class="btn btn-outline btn-sm" id="btnViewResults">📊 My Results</button>
+            </div>
+
+            <div id="studentExamList"></div>
+
+            <!-- Student Results -->
+            <div id="studentResultsPanel" class="hidden">
+                <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;margin:20px 0 16px;">
+                    <h3>📊 Your Results</h3>
+                    <div style="display:flex;gap:8px;">
+                        <button class="btn btn-success btn-sm" id="btnDownloadStudentResultsCSV">⬇ Download CSV</button>
+                        <button class="btn btn-outline btn-sm" id="btnCloseResults">✕ Close</button>
+                    </div>
+                </div>
+                <div id="studentResultsList"></div>
+            </div>
+        </div>
+
+        <!-- ─── PAGE: TAKE EXAM ─── -->
+        <div id="page-exam" class="hidden">
+            <!-- Progress Bar -->
+            <div style="margin-bottom:16px;">
+                <div style="display:flex;justify-content:space-between;font-size:14px;color:#4a5568;margin-bottom:4px;">
+                    <span id="examProgressText">Question 1 of 10</span>
+                    <span id="examProgressPct">0%</span>
+                </div>
+                <div style="width:100%;height:6px;background:#edf2f7;border-radius:4px;overflow:hidden;">
+                    <div id="examProgressBar" style="height:100%;width:0%;background:#2b6cb0;transition:width 0.3s;"></div>
+                </div>
+            </div>
+            
+            <div class="exam-header">
+                <div>
+                    <h2 id="examTakeTitle">Exam</h2>
+                    <p class="subtitle" style="margin-bottom:0;" id="examTakeDesc"></p>
+                </div>
+                <div class="exam-timer" id="examTimer">00:00</div>
+            </div>
+            
+            <!-- Question Palette -->
+            <div style="margin-bottom:16px;display:flex;flex-wrap:wrap;gap:6px;padding:12px;background:#f7fafc;border-radius:8px;border:2px solid #edf2f7;">
+                <span style="font-weight:600;font-size:13px;color:#4a5568;margin-right:8px;">📌 Questions:</span>
+                <div id="questionPalette" style="display:flex;flex-wrap:wrap;gap:6px;"></div>
+            </div>
+            
+            <form id="examSubmitForm">
+                <div id="examQuestionsContainer"></div>
+                <div style="margin-top:24px;display:flex;gap:12px;flex-wrap:wrap;">
+                    <button type="submit" class="btn btn-success" id="btnSubmitExam">📤 Submit Exam</button>
+                    <button type="button" class="btn btn-outline" id="btnExitExam">✕ Exit</button>
+                </div>
+            </form>
+        </div>
+
+        <!-- ─── PAGE: REVIEW BEFORE SUBMISSION ─── -->
+        <div id="page-review" class="hidden">
+            <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;margin-bottom:16px;">
+                <h2>📝 Review Your Answers</h2>
+                <div style="display:flex;gap:8px;">
+                    <button class="btn btn-outline btn-sm" id="btnReviewBack">← Back to Exam</button>
+                    <button class="btn btn-success" id="btnConfirmSubmit">✅ Confirm Submit</button>
+                </div>
+            </div>
+            <div id="reviewContainer"></div>
+        </div>
+
+        <!-- ─── PAGE: RESULT ─── -->
+        <div id="page-result" class="hidden">
+            <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;margin-bottom:16px;">
+                <h2>📊 Exam Results</h2>
+                <button class="btn btn-outline btn-sm" id="btnResultBack">← Back</button>
+            </div>
+            <div id="resultContent"></div>
+        </div>
+
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
